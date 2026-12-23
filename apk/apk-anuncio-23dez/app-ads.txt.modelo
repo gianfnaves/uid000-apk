@@ -1,0 +1,5 @@
+# Modelo de app-ads.txt do UID-000 - NAO publicar assim.
+# Trocar pub-0000000000000000 pelo ID de editor real da conta AdMob do Giancarlo
+# (AdMob > Apps > app-ads.txt mostra a linha pronta para copiar).
+# Publicar como https://<site-do-desenvolvedor>/app-ads.txt em texto puro.
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

@@ -1,0 +1,7 @@
+{
+  "appId": "app.copiemeuprompt.uid000",
+  "appName": "UID-000 Tap to Married",
+  "webDir": "www",
+  "backgroundColor": "#050505",
+  "android": { "allowMixedContent": false }
+}
