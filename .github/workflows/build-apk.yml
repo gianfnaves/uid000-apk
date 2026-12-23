@@ -23,41 +23,25 @@ jobs:
           gh release download pacote-apk --pattern '*.zip' --dir /tmp/pkg
           ls -lh /tmp/pkg
           unzip -q /tmp/pkg/*.zip -d projeto
-          echo '== estrutura =='
           find projeto -maxdepth 3 | head -n 200
-          echo '== workflows no pacote =='
-          find projeto -path '*/.github/workflows/*' -type f -print -exec cat {} \;
-      - name: Salvar projeto na pasta apk
-        continue-on-error: true
+      - name: Instalar dependencias e sincronizar Capacitor
         run: |
-          rm -rf apk
-          mkdir -p apk
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'node_modules' --exclude '.gradle' --exclude 'build' --exclude '*.apk' --exclude '*.keystore' --exclude '*.jks' projeto/ apk/
-          git config user.name 'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add apk
-          git diff --cached --quiet || git commit -m 'Projeto APK descompactado na pasta apk'
-          git push
-      - name: Preparar Capacitor se necessario
-        run: |
-          if ! find projeto -name gradlew -type f | grep -q .; then
-            PKG=$(find projeto -name package.json -not -path '*/node_modules/*' | head -n 1)
-            echo "package.json: $PKG"
-            if [ -n "$PKG" ]; then
-              cd "$(dirname "$PKG")"
-              cat package.json
-              npm install
-              if grep -q capacitor package.json; then
-                npx cap add android || true
-                npx cap sync android || true
-              fi
+          PKG=$(find projeto -name package.json -not -path '*/node_modules/*' | head -n 1)
+          echo "package.json: $PKG"
+          if [ -n "$PKG" ]; then
+            cd "$(dirname "$PKG")"
+            cat package.json
+            npm install
+            if grep -q capacitor package.json; then
+              npx cap sync android
             fi
+            ls node_modules/@capacitor || true
           fi
       - name: Compilar APK debug
         run: |
           GRADLEW=$(find projeto -name gradlew -type f | head -n 1)
           echo "gradlew: $GRADLEW"
-          if [ -z "$GRADLEW" ]; then echo 'gradlew nao encontrado'; find projeto -maxdepth 4 -type f | head -n 300; exit 1; fi
+          if [ -z "$GRADLEW" ]; then echo 'gradlew nao encontrado'; exit 1; fi
           cd "$(dirname "$GRADLEW")"
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
