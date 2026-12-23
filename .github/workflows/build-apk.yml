@@ -11,10 +11,10 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
       - name: Baixar e descompactar projeto
         env:
           GH_TOKEN: ${{ github.token }}
@@ -28,20 +28,14 @@ jobs:
         run: |
           PKG=$(find projeto -name package.json -not -path '*/node_modules/*' | head -n 1)
           echo "package.json: $PKG"
-          if [ -n "$PKG" ]; then
-            cd "$(dirname "$PKG")"
-            cat package.json
-            npm install
-            if grep -q capacitor package.json; then
-              npx cap sync android
-            fi
-            ls node_modules/@capacitor || true
-          fi
+          cd "$(dirname "$PKG")"
+          npm install
+          npx cap sync android
+          ls node_modules/@capacitor
       - name: Compilar APK debug
         run: |
           GRADLEW=$(find projeto -name gradlew -type f | head -n 1)
           echo "gradlew: $GRADLEW"
-          if [ -z "$GRADLEW" ]; then echo 'gradlew nao encontrado'; exit 1; fi
           cd "$(dirname "$GRADLEW")"
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
