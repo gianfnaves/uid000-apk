@@ -1,0 +1,22 @@
+name: Publicar release TESTE v0.1.0-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar APK do build 3
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 51337311528 --repo gianfnaves/uid000-apk --name uid000-apk-teste --dir apk-teste
+          ls -lh apk-teste
+          cp apk-teste/app-debug.apk uid000-v0.1.0-test.apk
+      - name: Publicar release TESTE
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v0.1.0-test uid000-v0.1.0-test.apk apk-teste/SHA256.txt --repo gianfnaves/uid000-apk --title "TESTE - UID-000 v0.1.0-test (APK)" --prerelease --notes "TESTE / TEST BUILD - versao de teste, nao e lancamento final. APK Android de teste (app-debug) gerado via GitHub Actions (build 3). Instale apenas para teste. SHA256 em SHA256.txt."
